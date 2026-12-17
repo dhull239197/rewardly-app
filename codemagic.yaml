@@ -1,0 +1,61 @@
+# Rewardly — Codemagic Android release pipeline
+#
+# What this does: on a Linux machine, installs dependencies, syncs the
+# Capacitor Android project, writes the upload-key signing config from
+# secure environment variables, and builds a signed Android App Bundle
+# (.aab) for Google Play (bundle id ca.nexglobe.rewardly).
+#
+# The web app is fully bundled in www/ (no server build step) and talks
+# to the owner's Firebase project (rewardly-e42cd) with the public web
+# config — there are no build-time secrets in the app itself.
+#
+# BEFORE THE FIRST RUN — one-time setup inside Codemagic (owner only):
+#   1. Add this repo (dhull239197/rewardly-app) to the owner's Codemagic
+#      account (free tier), in the same team as the other apps.
+#   2. In THIS app's Codemagic settings → Environment variables, create a
+#      group named exactly "rewardly" with these SECURE variables:
+#          CM_KEYSTORE_BASE64    base64 of publish/rewardly-upload.jks
+#          CM_KEYSTORE_PASSWORD  the keystore password
+#          CM_KEY_ALIAS          rewardly-upload
+#          CM_KEY_PASSWORD       the key password
+#      (Values live only in ~/workspace/rewardly-app/publish/keystore.properties
+#      on the owner's machine — never commit them or paste them in chat.)
+#   3. Trigger the "Rewardly Android release" workflow manually.
+
+workflows:
+  android-release:
+    name: Rewardly Android release
+    instance_type: linux_x2
+    max_build_duration: 60
+    environment:
+      groups:
+        - rewardly
+      vars:
+        JAVA_VERSION: "17"
+      node: 22
+    scripts:
+      - name: Install dependencies
+        script: |
+          npm ci
+      - name: Sync Capacitor Android project
+        script: |
+          npx cap sync android
+      - name: Write upload-key signing config
+        script: |
+          mkdir -p publish
+          echo "$CM_KEYSTORE_BASE64" | base64 --decode > publish/rewardly-upload.jks
+          cat > publish/keystore.properties <<EOF
+          storeFile=rewardly-upload.jks
+          storePassword=$CM_KEYSTORE_PASSWORD
+          keyAlias=$CM_KEY_ALIAS
+          keyPassword=$CM_KEY_PASSWORD
+          EOF
+          chmod 600 publish/keystore.properties publish/rewardly-upload.jks
+      - name: Build signed Android App Bundle
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+      - android/app/build/outputs/mapping/release/mapping.txt

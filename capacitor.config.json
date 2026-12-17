@@ -1,0 +1,8 @@
+{
+  "appId": "ca.nexglobe.rewardly",
+  "appName": "Rewardly",
+  "webDir": "www",
+  "backgroundColor": "#1B0533",
+  "server": { "androidScheme": "https" },
+  "android": { "backgroundColor": "#1B0533" }
+}

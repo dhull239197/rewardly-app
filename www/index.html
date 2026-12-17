@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Rewardly</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="coinmark">&#9733;</div>
+  <h1>Rewardly</h1>
+  <p>Complete Tasks &middot; Earn Rewards</p>
+  <div class="spinner"></div>
+</div>
+
+<!-- AUTH -->
+<div id="auth" class="hidden">
+  <div class="brandrow">
+    <div class="coinmark">&#9733;</div>
+    <h1>Rewardly</h1>
+    <p>Watch ads, spin the wheel, play games and invite friends &mdash; earn Kamai Coins every day!</p>
+  </div>
+  <div class="authtabs">
+    <button id="tab-login" onclick="authTab('login')">Log In</button>
+    <button id="tab-signup" class="active" onclick="authTab('signup')">Sign Up</button>
+  </div>
+  <div class="card">
+    <div id="f-username">
+      <label>USERNAME (3&ndash;20 letters, numbers or _)</label>
+      <input type="text" id="in-username" autocomplete="username" maxlength="20" placeholder="e.g. star_player1">
+    </div>
+    <label>EMAIL</label>
+    <input type="email" id="in-email" autocomplete="email" placeholder="you@example.com">
+    <label>PASSWORD (at least 6 characters)</label>
+    <input type="password" id="in-password" autocomplete="current-password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;">
+    <div id="f-referral">
+      <label>REFERRAL CODE (optional &mdash; if a friend gave you one, you get a bonus)</label>
+      <input type="text" id="in-referral" maxlength="8" placeholder="e.g. RK4F8K2Q" style="text-transform:uppercase">
+    </div>
+    <div class="err" id="auth-err"></div>
+    <button class="btn" id="auth-submit" onclick="submitAuth()">Create account &mdash; 50 coins free</button>
+    <p class="smallnote" id="auth-note">You get 50 Kamai Coins free the moment you sign up.</p>
+  </div>
+  <p class="smallnote">By continuing you agree to our
+    <a href="#" onclick="showLegal('terms');return false;" style="color:var(--gold)">Terms</a> and
+    <a href="#" onclick="showLegal('privacy');return false;" style="color:var(--gold)">Privacy Policy</a>.<br>
+    Kamai Coins are earned only &mdash; never bought, never gambled.</p>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <!-- HOME -->
+  <section id="scr-home">
+    <header class="topbar">
+      <div class="avatar" id="avatar-initial">R</div>
+      <div class="greet"><div class="hi" id="greet-hi">Welcome!</div><div class="name" id="greet-name">Friend</div></div>
+      <div class="bell">&#128276;</div>
+    </header>
+    <div class="hero">
+      <div>
+        <div class="coinmark">&#9733;</div>
+        <h2>Rewardly</h2>
+        <p>Earn real rewards anywhere, anytime.<br>Something exciting is coming here.</p>
+      </div>
+    </div>
+    <button class="balancestrip" onclick="goTab('wallet')">
+      <div class="amt"><span id="home-coins">0</span> Kamai Coins &middot; &#8377;<span id="home-rupees">0</span></div>
+      <div class="progress"><div id="home-progress" style="width:0%"></div></div>
+      <div class="sub" id="home-progress-text">1,000 coins needed to withdraw &middot; tap for wallet</div>
+    </button>
+    <div class="row2">
+      <button class="btn" onclick="openScreen('withdraw')">Withdraw</button>
+      <button class="btn secondary" onclick="openScreen('games')">Games</button>
+    </div>
+    <div class="sectiontitle">Earn Today</div>
+    <div class="grid3">
+      <button class="tile" onclick="openScreen('spin')"><span class="ic">&#127920;</span><span class="t">Spin</span><span class="s gold" id="tile-spins">5 spins left</span></button>
+      <button class="tile" onclick="openScreen('ads')"><span class="ic">&#128250;</span><span class="t">Watch Ad</span><span class="s gold" id="tile-ads">10 ads left</span></button>
+      <button class="tile" onclick="claimDailyBonus()"><span class="ic">&#127873;</span><span class="t">Daily Bonus</span><span class="s gold" id="tile-bonus">+25 coins</span></button>
+      <button class="tile" onclick="openScreen('surveys')"><span class="ic">&#128221;</span><span class="t">Surveys</span><span class="s">Coming Soon</span></button>
+      <button class="tile" onclick="openScreen('offerwall')"><span class="ic">&#129534;</span><span class="t">Offerwall</span><span class="s">Coming Soon</span></button>
+      <button class="tile" onclick="openGame('runner')"><span class="ic">&#127939;</span><span class="t">Bhaag Bhai Bhaag</span><span class="s">Endless runner</span></button>
+      <button class="tile" onclick="openScreen('games')"><span class="ic">&#127918;</span><span class="t">Games</span><span class="s">5 games to play</span></button>
+      <button class="tile" onclick="openScreen('missions')"><span class="ic">&#127942;</span><span class="t">Missions</span><span class="s" id="tile-missions">Today's missions</span></button>
+      <button class="tile" onclick="goTab('invite')"><span class="ic">&#128101;</span><span class="t">Invite</span><span class="s">Friends get +100</span></button>
+    </div>
+    <div class="sectiontitle">Today's Missions</div>
+    <div id="home-missions"></div>
+    <div class="card">
+      <h3>&#128101; Refer Friends</h3>
+      <p>Friends get <b style="color:var(--gold)">+100 Kamai Coins</b> when they join with your code.</p>
+      <button class="btn secondary" onclick="goTab('invite')">Get my code</button>
+    </div>
+  </section>
+
+  <!-- EARN -->
+  <section id="scr-earn" class="hidden">
+    <div class="sectiontitle" style="margin-top:16px;">Earn Kamai Coins</div>
+    <div class="card center"><h3>Complete more tasks, earn bigger rewards!</h3>
+      <p>Spins left today: <b id="earn-spins">5</b> &middot; Ads left: <b id="earn-ads">10</b></p></div>
+    <button class="listrow" onclick="openScreen('ads')"><span class="ic">&#128250;</span><span class="tx"><span class="t">Watch Videos (Ads)</span><span class="s">10 Kamai Coins per ad &middot; <span id="earn-ads2">10</span>/10 left today</span></span><span class="chev">&rsaquo;</span></button>
+    <button class="listrow" onclick="openScreen('spin')"><span class="ic">&#127920;</span><span class="tx"><span class="t">Spin &amp; Win</span><span class="s">Spin the wheel, win up to 100 coins &middot; <span id="earn-spins2">5</span>/5 spins left</span></span><span class="chev">&rsaquo;</span></button>
+    <button class="listrow" onclick="claimDailyBonus()"><span class="ic">&#127873;</span><span class="tx"><span class="t">Daily Bonus</span><span class="s" id="earn-bonus">25 free Kamai Coins, every day</span></span><span class="chev">&rsaquo;</span></button>
+    <button class="listrow" onclick="openScreen('surveys')"><span class="ic">&#128221;</span><span class="tx"><span class="t">Surveys</span><span class="s">Coming soon &mdash; answer surveys, earn Kamai Coins</span></span><span class="badge dim">Soon</span></button>
+    <button class="listrow" onclick="openScreen('offerwall')"><span class="ic">&#129534;</span><span class="tx"><span class="t">Offerwall</span><span class="s">Coming soon &mdash; complete offers, earn Kamai Coins</span></span><span class="badge dim">Soon</span></button>
+    <button class="listrow" onclick="openScreen('missions')"><span class="ic">&#127942;</span><span class="tx"><span class="t">Daily Missions</span><span class="s">Play games and run &mdash; claim Kamai Coins for finishing</span></span><span class="chev">&rsaquo;</span></button>
+    <button class="listrow" onclick="openScreen('games')"><span class="ic">&#127918;</span><span class="tx"><span class="t">Games</span><span class="s">Bhaag Bhai Bhaag, Candy Match, Bubble Shooter &amp; more</span></span><span class="chev">&rsaquo;</span></button>
+    <button class="listrow" onclick="goTab('invite')"><span class="ic">&#128101;</span><span class="tx"><span class="t">Refer Friends</span><span class="s">Your friend gets 100 Kamai Coins for joining with your code</span></span><span class="chev">&rsaquo;</span></button>
+  </section>
+
+  <!-- WALLET -->
+  <section id="scr-wallet" class="hidden">
+    <div class="sectiontitle" style="margin-top:16px;">Wallet</div>
+    <div class="card center">
+      <p style="margin:0;">Cash Balance</p>
+      <div class="bigamt">&#8377;<span id="wallet-rupees">0</span></div>
+      <p><b id="wallet-coins">0</b> Kamai Coins &middot; Withdrawable<br>10 coins = &#8377;1 &middot; Minimum withdrawal: 1,000 coins (&#8377;100)</p>
+      <button class="btn" onclick="openScreen('withdraw')">Withdraw</button>
+    </div>
+    <div id="wallet-requests"></div>
+    <div class="sectiontitle">Recent Transactions</div>
+    <div class="card" style="padding:8px 14px;"><table class="ledger"><tbody id="ledger-body"></tbody></table>
+      <p class="smallnote" id="ledger-empty">No transactions yet.</p></div>
+  </section>
+
+  <!-- INVITE -->
+  <section id="scr-invite" class="hidden">
+    <div class="sectiontitle" style="margin-top:16px;">Invite Friends</div>
+    <div class="card center">
+      <h3>Friends get 100 Coins!</h3>
+      <p>When a friend signs up with your code, they get 100 bonus Kamai Coins as a welcome gift.</p>
+      <p style="margin-bottom:0;">Your Referral Code</p>
+      <div class="refcode" id="my-refcode">RK------</div>
+      <div class="row2">
+        <button class="btn secondary" onclick="copyRefCode()">Copy Code</button>
+        <button class="btn" onclick="shareRefCode()">Share</button>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="card center" style="flex:1;margin:0;"><h3 id="ref-count">0</h3><p>Referrals</p></div>
+      <div class="card center" style="flex:1;margin:0;"><h3 id="ref-earned">0</h3><p>Total Earned (coins)</p></div>
+    </div>
+    <div class="sectiontitle">My Referrals</div>
+    <div id="ref-list"><div class="dashed">No friends have joined yet &mdash; share your code and get started!</div></div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="scr-profile" class="hidden">
+    <div class="sectiontitle" style="margin-top:16px;">Profile</div>
+    <div class="card center">
+      <div class="avatar" id="profile-avatar" style="margin:0 auto;width:64px;height:64px;font-size:27px;">R</div>
+      <h3 id="profile-username" style="margin-top:10px;">User</h3>
+      <p id="profile-email"></p>
+      <p id="profile-since"></p>
+    </div>
+    <button class="listrow" onclick="showLegal('privacy')"><span class="ic">&#128274;</span><span class="tx"><span class="t">Privacy Policy</span></span><span class="chev">&rsaquo;</span></button>
+    <button class="listrow" onclick="showLegal('terms')"><span class="ic">&#128220;</span><span class="tx"><span class="t">Terms of Use</span></span><span class="chev">&rsaquo;</span></button>
+    <button class="listrow" onclick="contactSupport()"><span class="ic">&#9993;</span><span class="tx"><span class="t">Contact Support</span><span class="s">info@nexglobe.ca</span></span><span class="chev">&rsaquo;</span></button>
+    <button class="listrow" onclick="requestDeletion()"><span class="ic">&#128465;</span><span class="tx"><span class="t">Request Account Deletion</span><span class="s">Your account and data will be deleted on request</span></span><span class="chev">&rsaquo;</span></button>
+    <button class="btn ghost" style="margin-top:16px;" onclick="logout()">Log Out</button>
+    <p class="smallnote">Rewardly v1.0 &middot; by ISHAIL PRODUCTIONS<br>10 Kamai Coins = &#8377;1 &middot; Coins are earned only &mdash; no deposits, no gambling.</p>
+  </section>
+
+  <!-- SUB: SPIN -->
+  <section id="scr-spin" class="hidden">
+    <div class="subhead"><button class="back" onclick="closeScreen()">&#8592;</button><h2>Spin &amp; Win</h2></div>
+    <div class="card center">
+      <div id="wheelpointer"></div>
+      <div class="wheelwrap"><canvas id="wheel" width="560" height="560"></canvas></div>
+      <p>Win up to <b style="color:var(--gold)">100 coins</b> per spin &middot; <b id="spin-left">5</b> spins left today</p>
+      <button class="btn" id="spin-btn" onclick="doSpin()">SPIN</button>
+    </div>
+  </section>
+
+  <!-- SUB: ADS -->
+  <section id="scr-ads" class="hidden">
+    <div class="subhead"><button class="back" onclick="closeScreen()">&#8592;</button><h2>Watch &amp; Earn</h2></div>
+    <div class="card center">
+      <div style="font-size:44px;">&#128250;</div>
+      <h3>Sponsored break</h3>
+      <p>Watch a short 15-second break and earn <b style="color:var(--gold)">+10 Kamai Coins</b>.<br><b id="ads-left">10</b> of 10 left today.</p>
+      <div id="ad-stage" class="hidden">
+        <div class="hero" style="min-height:150px;"><div>
+          <div class="coinmark">&#9733;</div>
+          <h2>Rewardly</h2><p>Spin daily &middot; Play games &middot; Earn Kamai Coins</p>
+        </div></div>
+        <div class="progress"><div id="ad-progress" style="width:0%"></div></div>
+        <p id="ad-timer">15s</p>
+      </div>
+      <button class="btn" id="ad-btn" onclick="watchAd()">Watch &mdash; earn +10</button>
+    </div>
+  </section>
+
+  <!-- SUB: MISSIONS -->
+  <section id="scr-missions" class="hidden">
+    <div class="subhead"><button class="back" onclick="closeScreen()">&#8592;</button><h2>Daily Missions</h2></div>
+    <p class="smallnote" style="text-align:left;">Missions pay for playing &mdash; never for your score, rank, or winning. Missions reset at midnight.</p>
+    <div id="missions-list"></div>
+  </section>
+
+  <!-- SUB: SURVEYS -->
+  <section id="scr-surveys" class="hidden">
+    <div class="subhead"><button class="back" onclick="closeScreen()">&#8592;</button><h2>Surveys</h2></div>
+    <div class="card center"><h3>Answer Surveys, Earn Rewards</h3>
+      <p><b>Coming Soon</b> &mdash; we're setting up surveys with leading survey providers, and our approval is in progress.</p>
+      <div class="dashed">No surveys are available yet &mdash; please check back soon.</div>
+      <p>No reward is promised until a survey is actually here.</p></div>
+  </section>
+
+  <!-- SUB: OFFERWALL -->
+  <section id="scr-offerwall" class="hidden">
+    <div class="subhead"><button class="back" onclick="closeScreen()">&#8592;</button><h2>Offerwall</h2></div>
+    <div class="card center"><h3>Complete Offers, Earn Rewards</h3>
+      <p><b>Coming Soon</b> &mdash; we're connecting an offerwall provider, and our approval is in progress.</p>
+      <div class="dashed">No offers are available yet &mdash; please check back soon.</div></div>
+  </section>
+
+  <!-- SUB: GAMES LIST -->
+  <section id="scr-games" class="hidden">
+    <div class="subhead"><button class="back" onclick="closeScreen()">&#8592;</button><h2>Play Games</h2></div>
+    <div class="card center"><h3>Play Games / Earn Rewards!</h3><p>Games are free &mdash; no entry fee, no betting. Playing counts toward today's missions.</p></div>
+    <button class="listrow" onclick="openGame('runner')"><span class="ic">&#127939;</span><span class="tx"><span class="t">Bhaag Bhai Bhaag</span><span class="s">Endless runner &mdash; jump, slide, survive &middot; Counts toward today's missions</span></span><span class="chev">&rsaquo;</span></button>
+    <button class="listrow" onclick="openGame('candy')"><span class="ic">&#127852;</span><span class="tx"><span class="t">Candy Match</span><span class="s">Match 3 candies, chain the cascades &middot; Counts toward today's missions</span></span><span class="chev">&rsaquo;</span></button>
+    <button class="listrow" onclick="openGame('puzzle')"><span class="ic">&#129513;</span><span class="tx"><span class="t">Puzzle Adventure</span><span class="s">Slide the tiles back into order &middot; Counts toward today's missions</span></span><span class="chev">&rsaquo;</span></button>
+    <button class="listrow" onclick="openGame('bubble')"><span class="ic">&#129764;</span><span class="tx"><span class="t">Bubble Shooter</span><span class="s">Pop clusters of matching bubbles &middot; Counts toward today's missions</span></span><span class="chev">&rsaquo;</span></button>
+    <button class="listrow" onclick="openGame('g2048')"><span class="ic">&#128290;</span><span class="tx"><span class="t">2048 Deluxe</span><span class="s">Merge the tiles to reach 2048 &middot; Counts toward today's missions</span></span><span class="chev">&rsaquo;</span></button>
+  </section>
+
+  <!-- SUB: GAME PLAYER -->
+  <section id="scr-game" class="hidden">
+    <div class="subhead"><button class="back" onclick="exitGame()">&#8592;</button><h2 id="game-title">Game</h2></div>
+    <div class="gamehud"><span>Score: <b id="game-score">0</b></span><span>Best: <b id="game-best">0</b></span><span>Time: <b id="game-time">0s</b></span></div>
+    <div id="game-host"></div>
+    <p class="smallnote" id="game-hint"></p>
+    <button class="btn secondary hidden" id="game-restart" onclick="restartGame()">Play Again</button>
+  </section>
+
+  <!-- SUB: WITHDRAW -->
+  <section id="scr-withdraw" class="hidden">
+    <div class="subhead"><button class="back" onclick="closeScreen()">&#8592;</button><h2>Withdraw</h2></div>
+    <div class="card">
+      <h3>Choose a Withdrawal Method</h3>
+      <label>METHOD</label>
+      <div class="authtabs">
+        <button id="wd-upi" class="active" onclick="wdMethod('UPI')">UPI</button>
+        <button id="wd-paytm" onclick="wdMethod('Paytm')">Paytm</button>
+      </div>
+      <p id="wd-method-note">Straight to your UPI ID</p>
+      <label>HOW MANY COINS? (minimum 1,000 &middot; multiples of 10)</label>
+      <input type="number" id="wd-coins" min="1000" step="10" placeholder="1000" oninput="wdPreview()">
+      <label id="wd-dest-label">UPI ID</label>
+      <input type="text" id="wd-dest" placeholder="yourname@upi">
+      <p>You will receive: <b style="color:var(--gold)">&#8377;<span id="wd-receive">0</span></b></p>
+      <div class="err" id="wd-err"></div>
+      <button class="btn" onclick="submitWithdrawal()">Continue</button>
+      <p class="smallnote">Minimum withdrawal: 1,000 coins (&#8377;100). Withdrawal requests are recorded for now. Real payouts will begin once Rewardly's ad revenue goes live &mdash; until then, your coins stay completely safe in your wallet.</p>
+    </div>
+  </section>
+
+  <!-- SUB: LEGAL -->
+  <section id="scr-legal" class="hidden">
+    <div class="subhead"><button class="back" onclick="closeScreen()">&#8592;</button><h2 id="legal-title">Legal</h2></div>
+    <div class="card legaltext" id="legal-body"></div>
+  </section>
+
+  <!-- TAB BAR -->
+  <nav class="tabbar"><div class="inner">
+    <button id="nav-home" class="active" onclick="goTab('home')"><span class="ic">&#127968;</span>Home</button>
+    <button id="nav-earn" onclick="goTab('earn')"><span class="ic">&#128176;</span>Earn</button>
+    <button id="nav-wallet" onclick="goTab('wallet')"><span class="ic">&#128179;</span>Wallet</button>
+    <button id="nav-invite" onclick="goTab('invite')"><span class="ic">&#128101;</span>Invite</button>
+    <button id="nav-profile" onclick="goTab('profile')"><span class="ic">&#128100;</span>Profile</button>
+  </div></nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
